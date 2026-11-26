@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<meta name="apple-mobile-web-app-title" content="Calistenia 28d" />
+	<link rel="manifest" href="./manifest.json" />
+	<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>Calistenia 28 Días</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#070E1A',
+              900: '#0B1628',
+              800: '#12223D',
+              700: '#1D3358',
+            },
+            sport: {
+              cyan: '#0EA5E9',
+              mint: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+            },
+          },
+        },
+      },
+    };
+  
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+  </script>
+  <style>
+    /* Estilo base y scrollbar sutil para el selector horizontal */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070e1a;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      60% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .check-pop {
+      animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 md:p-6 bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900">
+
+  <!-- Contenedor principal tipo app móvil en escritorio y a pantalla completa en móvil -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen sm:min-h-[820px] sm:h-[90vh] sm:max-h-[900px] bg-slate-50 sm:rounded-[36px] shadow-2xl sm:ring-1 sm:ring-white/15 flex flex-col overflow-hidden relative">
+
+    <!-- Cabecera deportiva oscura -->
+    <header class="bg-navy-900 text-white px-4 pt-4 pb-3 shrink-0 border-b border-navy-800">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sport-cyan/20 text-sport-cyan text-xs font-extrabold">28</span>
+            <h1 class="text-lg font-extrabold tracking-tight">Calistenia 28 Días</h1>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5 uppercase tracking-wide">
+            Para hombres que llevan años sin entrenar
+          </p>
+        </div>
+
+        <!-- Botón de reinicio -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="btn-open-reset"
+            type="button"
+            class="p-2 rounded-xl bg-navy-800 hover:bg-rose-950/70 active:scale-95 text-slate-300 hover:text-rose-300 transition border border-white/10"
+            title="Reiniciar progreso"
+            aria-label="Reiniciar progreso"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global del plan de 28 días -->
+      <div class="mt-2.5 bg-navy-800/80 rounded-2xl p-2.5 border border-white/5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-300 font-medium">Ascenso a la cima</span>
+          <span id="global-progress-text" class="font-bold text-sport-mint">0 / 28 días (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-sport-cyan to-sport-mint rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Navegación principal de 4 pestañas cómodas para el móvil -->
+      <nav id="main-tabs" class="mt-2.5 grid grid-cols-4 gap-1 bg-navy-950/80 p-1 rounded-2xl border border-white/5" aria-label="Secciones principales">
+        <button type="button" data-tab="day" class="tab-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1">
+          <span>Hoy</span>
+        </button>
+        <button type="button" data-tab="mountain" class="tab-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1">
+          <span>Montaña</span>
+        </button>
+        <button type="button" data-tab="records" class="tab-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1">
+          <span>Marcas</span>
+        </button>
+        <button type="button" data-tab="calendar" class="tab-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1">
+          <span>Mapa 28d</span>
+        </button>
+      </nav>
+
+      <!-- Cinta horizontal rápida de los 28 días (visible en modo Hoy) -->
+      <div id="day-strip" class="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Selector de días"></div>
+    </header>
+
+    <!-- Área principal scrollable -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <!-- Renderizado dinámico vía JS -->
+    </main>
+
+    <!-- Barra inferior con resumen rápido y navegación día anterior/siguiente -->
+    <footer id="main-footer" class="bg-white border-t border-slate-200 px-4 py-2.5 shrink-0 flex items-center justify-between gap-2">
+      <button
+        id="btn-prev-day"
+        type="button"
+        class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-xs font-bold text-slate-700 transition flex items-center gap-1"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Anterior
+      </button>
+
+      <div id="footer-day-status" class="text-center">
+        <span class="text-[11px] font-semibold text-slate-500 block">Estado del día</span>
+        <span id="footer-status-badge" class="text-xs font-extrabold text-navy-900">Pendiente</span>
+      </div>
+
+      <button
+        id="btn-next-day"
+        type="button"
+        class="px-3 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-xs font-bold text-white transition flex items-center gap-1"
+      >
+        Siguiente
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </footer>
+
+    <!-- Modal / Banner de confirmación sin usar alert() ni confirm() -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">¿Reiniciar los 28 días?</h2>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Se borrarán todos los checks, series completadas, marcas, frases guardadas y tiempos almacenados en este dispositivo.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-reset" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+            Cancelar
+          </button>
+          <button id="btn-confirm-reset" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white transition">
+            Sí, reiniciar todo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast discreto para avisos -->
+    <div id="toast-msg" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-navy-900 text-white text-xs font-semibold shadow-lg border border-white/15">
+      Progreso guardado
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CALISTENIA 28 DÍAS - LÓGICA DE APLICACIÓN Y ESTADO PERSISTENTE
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'calistenia_28_dias_state_v2';
+
+    const EXERCISE_CATALOG = [
+      { id: 'all', name: 'General (28 días)', shortName: 'General' },
+      { id: 'flexiones', name: 'Flexiones', shortName: 'Flexiones' },
+      { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', shortName: 'Inclinadas' },
+      { id: 'flexiones_declinadas', name: 'Flexiones declinadas', shortName: 'Declinadas' },
+      { id: 'sentadillas', name: 'Sentadillas', shortName: 'Sentadillas' },
+      { id: 'zancadas', name: 'Zancadas', shortName: 'Zancadas' },
+      { id: 'plancha', name: 'Plancha', shortName: 'Plancha' },
+      { id: 'escaladores', name: 'Escaladores', shortName: 'Escaladores' },
+    ];
+
+    const MOTIVATIONAL_QUOTES = [
+      'Día tachado. Costaba arrancar, pero ya estás sudando y sumando metros hacia la cima.',
+      'Sin excusas ni florituras: hoy has cumplido contigo mismo y eso ya es ganar.',
+      'Llevabas tiempo parado, pero cada serie limpia demuestra que el cuerpo responde.',
+      'Un paso más arriba en la montaña. Mañana habrá agujetas o ganas, pero hoy ya está hecho.',
+      'Constancia mata a la motivación pasajera. Hoy has puesto ladrillo sobre ladrillo.',
+      'No importa ir despacio si no te paras. Otro día más en la saca.',
+      'El sofá se queda con las ganas: hoy has entrenado y sumado altitud.',
+      'Buen trabajo. Cierra el día con cabeza, come bien y descansa para el siguiente asalto.',
+    ];
+
+    // Definición exacta de los 28 días según el plan visual proporcionado
+    const PLAN_28_DAYS = [
+      {
+        day: 1,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 3, repsLabel: '8 reps', targetReps: 8, unit: 'reps', tip: 'Cuerpo recto de cabeza a talones, baja el pecho controlado.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 3, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: 'Cadera atrás, peso en los talones y espalda neutra.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '20 seg.', targetSeconds: 20, unit: 'seg', tip: 'Antebrazos firmes, abdomen y glúteos apretados sin bajar cadera.' },
+        ],
+      },
+      {
+        day: 2,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', sets: 3, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: 'Manos en banco, silla o superficie firme; mantén la línea recta.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 2, repsLabel: '10 / pierna', targetReps: 10, unit: 'por pierna', tip: 'Paso amplio, rodilla trasera cerca del suelo sin golpearlo.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '25 seg.', targetSeconds: 25, unit: 'seg', tip: 'Respira de forma controlada y evita arquear la zona lumbar.' },
+        ],
+      },
+      {
+        day: 3,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 3, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: 'Rango completo y empuje firme sin bloquear codos bruscamente.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 3, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: 'Rodillas alineadas con la punta de los pies.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '20 seg.', targetSeconds: 20, unit: 'seg', tip: 'Lleva rodillas al pecho de forma controlada manteniendo la cadera baja.' },
+        ],
+      },
+      {
+        day: 4,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Recuperación muscular activa o descanso total',
+        tip: 'Hidratación, paseo suave y estiramientos ligeros. El músculo crece cuando descansas.',
+      },
+      {
+        day: 5,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 3, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: 'Core firme para que no caiga la pelvis.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '8 / pierna', targetReps: 8, unit: 'por pierna', tip: 'Estabiliza el torso y sube empujando con el talón delantero.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '30 seg.', targetSeconds: 30, unit: 'seg', tip: 'Sostén la tensión abdominal los 30 segundos.' },
+        ],
+      },
+      {
+        day: 6,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', sets: 3, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: 'Baja el pecho hasta el borde del apoyo de forma controlada.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 3, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: 'Mantén el pecho erguido en cada repetición.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '25 seg.', targetSeconds: 25, unit: 'seg', tip: 'Ritmo constante sin rebotar en exceso.' },
+        ],
+      },
+      {
+        day: 7,
+        type: 'test',
+        title: 'MÁX. FLEXIONES',
+        subtitle: 'Día de prueba — Semana 1',
+        exerciseId: 'flexiones',
+        tip: 'Haz el máximo número de flexiones limpias que puedas con buena técnica. Anota tu marca.',
+      },
+      {
+        day: 8,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Recuperación tras la primera semana',
+        tip: 'Descansa bien para afrontar la semana 2 con energía.',
+      },
+      {
+        day: 9,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_declinadas', name: 'Flexiones declinadas', sets: 3, repsLabel: '8 reps', targetReps: 8, unit: 'reps', tip: 'Pies elevados en banco/escalón; mayor énfasis en hombro y pectoral superior.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '10 / pierna', targetReps: 10, unit: 'por pierna', tip: 'Mantén el equilibrio en cada zancada.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '30 seg.', targetSeconds: 30, unit: 'seg', tip: 'Hombros sobre las muñecas durante todo el tiempo.' },
+        ],
+      },
+      {
+        day: 10,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 4, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: '4 series: descansa entre 45 y 60 seg. entre cada una.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 3, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Sube con potencia y controla la bajada.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '35 seg.', targetSeconds: 35, unit: 'seg', tip: 'No dejes que se hunda la zona baja de la espalda.' },
+        ],
+      },
+      {
+        day: 11,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 4, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: 'Codos en ángulo natural de unos 45° respecto al torso.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '12 / pierna', targetReps: 12, unit: 'por pierna', tip: 'Completa las 12 repeticiones por cada pierna.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '40 seg.', targetSeconds: 40, unit: 'seg', tip: 'Respiración pausada y abdomen sólido.' },
+        ],
+      },
+      {
+        day: 12,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Día de recuperación',
+        tip: 'Aprovecha para estirar piernas, pecho y espalda.',
+      },
+      {
+        day: 13,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', sets: 3, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Sube el ritmo de trabajo manteniendo técnica limpia.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 3, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Profundidad cómoda y controlada.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '35 seg.', targetSeconds: 35, unit: 'seg', tip: 'Mantén el core activado los 35 segundos.' },
+        ],
+      },
+      {
+        day: 14,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 4, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: 'Cuerpo firme como una tabla.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: '4 series de 15 sentadillas; controla la fatiga.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '40 seg.', targetSeconds: 40, unit: 'seg', tip: 'Aguanta los 40 segundos sin perder postura.' },
+        ],
+      },
+      {
+        day: 15,
+        type: 'test',
+        title: 'MÁX. FLEXIONES',
+        subtitle: 'Día de prueba — Mitad del reto',
+        exerciseId: 'flexiones',
+        tip: 'Compara tu marca actual con la del Día 7. ¡A darlo todo con buena forma!',
+      },
+      {
+        day: 16,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Recuperación tras la prueba del Día 15',
+        tip: 'Descanso reparador antes del tramo final.',
+      },
+      {
+        day: 17,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_declinadas', name: 'Flexiones declinadas', sets: 3, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: 'Pies elevados, controla el descenso en cada repetición.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '12 / pierna', targetReps: 12, unit: 'por pierna', tip: 'Zancada firme y paso controlado.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '40 seg.', targetSeconds: 40, unit: 'seg', tip: 'Mantén la cadera estable sin elevarla en exceso.' },
+        ],
+      },
+      {
+        day: 18,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 4, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: '4 series de 15 flexiones; prioriza calidad sobre velocidad.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Reparte el peso de forma equilibrada en ambos pies.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '45 seg.', targetSeconds: 45, unit: 'seg', tip: '45 segundos de estabilidad de core.' },
+        ],
+      },
+      {
+        day: 19,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 4, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Mantén el cuello relajado mirando ligeramente al suelo.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '15 / pierna', targetReps: 15, unit: 'por pierna', tip: '15 repeticiones por cada pierna con control.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '45 seg.', targetSeconds: 45, unit: 'seg', tip: 'Activa glúteos y abdomen para proteger la espalda.' },
+        ],
+      },
+      {
+        day: 20,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Descanso programado',
+        tip: 'Recupera músculos y articulaciones para la última semana.',
+      },
+      {
+        day: 21,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', sets: 3, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: '3 series de 15 repeticiones limpias.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: '4 series de 15 sentadillas.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '45 seg.', targetSeconds: 45, unit: 'seg', tip: '45 segundos de trabajo continuo.' },
+        ],
+      },
+      {
+        day: 22,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 5, repsLabel: '12 reps', targetReps: 12, unit: 'reps', tip: '5 series de 12 flexiones; gestiona bien los descansos.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '18 reps', targetReps: 18, unit: 'reps', tip: '4 series de 18 sentadillas con técnica firme.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '50 seg.', targetSeconds: 50, unit: 'seg', tip: '50 segundos manteniendo la línea recta.' },
+        ],
+      },
+      {
+        day: 23,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_declinadas', name: 'Flexiones declinadas', sets: 4, repsLabel: '10 reps', targetReps: 10, unit: 'reps', tip: '4 series de 10 flexiones declinadas.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '15 / pierna', targetReps: 15, unit: 'por pierna', tip: '15 zancadas por pierna con buena estabilidad.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '50 seg.', targetSeconds: 50, unit: 'seg', tip: '50 segundos de ritmo constante.' },
+        ],
+      },
+      {
+        day: 24,
+        type: 'rest',
+        title: 'DESCANSO',
+        subtitle: 'Último descanso antes del cierre',
+        tip: 'Descansa bien y prepárate para los últimos días del plan.',
+      },
+      {
+        day: 25,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 5, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: '5 series de 15 flexiones: ¡ya tienes base!' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '18 reps', targetReps: 18, unit: 'reps', tip: '4 series de 18 sentadillas.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '55 seg.', targetSeconds: 55, unit: 'seg', tip: 'Casi un minuto completo de plancha.' },
+        ],
+      },
+      {
+        day: 26,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones', name: 'Flexiones', sets: 5, repsLabel: '15 reps', targetReps: 15, unit: 'reps', tip: 'Mantén el recorrido completo en todas las series.' },
+          { id: 'zancadas', name: 'Zancadas', sets: 3, repsLabel: '15 / pierna', targetReps: 15, unit: 'por pierna', tip: '15 repeticiones por pierna con control.' },
+          { id: 'plancha', name: 'Plancha', sets: 1, repsLabel: '60 seg.', targetSeconds: 60, unit: 'seg', tip: '1 minuto entero de plancha firme.' },
+        ],
+      },
+      {
+        day: 27,
+        type: 'workout',
+        exercises: [
+          { id: 'flexiones_inclinadas', name: 'Flexiones inclinadas', sets: 3, repsLabel: '20 reps', targetReps: 20, unit: 'reps', tip: '3 series de 20 repeticiones; controla la respiración.' },
+          { id: 'sentadillas', name: 'Sentadillas', sets: 4, repsLabel: '20 reps', targetReps: 20, unit: 'reps', tip: '4 series de 20 sentadillas.' },
+          { id: 'escaladores', name: 'Escaladores', sets: 1, repsLabel: '60 seg.', targetSeconds: 60, unit: 'seg', tip: '60 segundos completos de escaladores.' },
+        ],
+      },
+      {
+        day: 28,
+        type: 'test',
+        title: 'PRUEBA FINAL — MÁX. FLEXIONES',
+        subtitle: 'Día 28 — Cierre del reto de calistenia',
+        exerciseId: 'flexiones',
+        tip: 'Tu prueba final tras 28 días. Da tu máximo con buena técnica y celebra haber llegado hasta aquí.',
+      },
+    ];
+
+    /**
+     * Devuelve la ilustración SVG limpia de cada ejercicio
+     */
+    function getExerciseSVG(id, sizeClass = 'w-12 h-12') {
+      const svgs = {
+        flexiones: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="6" y1="52" x2="74" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="62" cy="24" r="5" fill="#0B1628"/>
+            <path d="M18 46L56 29" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M54 31L54 51" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+            <path d="M18 46L14 51" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        flexiones_inclinadas: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="6" y1="52" x2="74" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="48" y="36" width="22" height="16" rx="2" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+            <circle cx="60" cy="17" r="5" fill="#0B1628"/>
+            <path d="M16 48L55 24" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M55 24L57 36" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+            <path d="M16 48L12 52" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        flexiones_declinadas: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="6" y1="52" x2="74" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="10" y="35" width="22" height="17" rx="2" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+            <circle cx="62" cy="29" r="5" fill="#0B1628"/>
+            <path d="M16 35L55 35" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M54 35L54 51" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        sentadillas: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="12" y1="52" x2="68" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="35" cy="14" r="5" fill="#0B1628"/>
+            <path d="M35 20L28 36" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M28 36L45 36L43 52" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M35 22L56 23" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        zancadas: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="8" y1="52" x2="72" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="40" cy="12" r="5" fill="#0B1628"/>
+            <path d="M40 18L40 34" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M40 34L55 34L55 51" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 34L26 46L18 44" stroke="#0B1628" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 20L34 29L39 33" stroke="#0B1628" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        plancha: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="6" y1="52" x2="74" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="63" cy="31" r="5" fill="#0B1628"/>
+            <path d="M14 47L34 38H56" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 38V51H46" stroke="#0B1628" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        escaladores: `
+          <svg class="${sizeClass} shrink-0" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="6" y1="52" x2="74" y2="52" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="62" cy="25" r="5" fill="#0B1628"/>
+            <path d="M14 48L34 36L56 31" stroke="#0B1628" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 31L57 51" stroke="#0B1628" stroke-width="4" stroke-linecap="round"/>
+            <path d="M34 36L46 43L41 50" stroke="#0B1628" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+      };
+      return svgs[id] || svgs.flexiones;
+    }
+
+    /**
+     * Crea el estado inicial limpio para los 28 días
+     */
+    function createInitialState() {
+      const days = {};
+      for (const d of PLAN_28_DAYS) {
+        if (d.type === 'workout') {
+          const exState = {};
+          d.exercises.forEach((ex, idx) => {
+            const key = `${ex.id}_${idx}`;
+            exState[key] = {
+              completed: false,
+              setsDone: 0,
+              elapsedSeconds: 0,
+            };
+          });
+          days[d.day] = {
+            exercises: exState,
+            quoteIndex: (d.day - 1) % MOTIVATIONAL_QUOTES.length,
+            savedQuote: '',
+          };
+        } else if (d.type === 'rest') {
+          days[d.day] = {
+            completed: false,
+            elapsedSeconds: 0,
+            quoteIndex: (d.day - 1) % MOTIVATIONAL_QUOTES.length,
+            savedQuote: '',
+          };
+        } else if (d.type === 'test') {
+          days[d.day] = {
+            completed: false,
+            maxReps: '',
+            elapsedSeconds: 0,
+            quoteIndex: (d.day - 1) % MOTIVATIONAL_QUOTES.length,
+            savedQuote: '',
+          };
+        }
+      }
+      return {
+        selectedDay: 1,
+        viewMode: 'day', // 'day' | 'mountain' | 'records' | 'calendar'
+        mountainExercise: 'all',
+        recordsFilter: 'all',
+        records: [],
+        days,
+      };
+    }
+
+    /**
+     * Carga el estado desde localStorage con manejo seguro de errores
+     */
+    function loadState() {
+      const fallback = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        const validModes = ['day', 'mountain', 'records', 'calendar'];
+        return {
+          selectedDay: typeof parsed.selectedDay === 'number' && parsed.selectedDay >= 1 && parsed.selectedDay <= 28 ? parsed.selectedDay : 1,
+          viewMode: validModes.includes(parsed.viewMode) ? parsed.viewMode : 'day',
+          mountainExercise: typeof parsed.mountainExercise === 'string' ? parsed.mountainExercise : 'all',
+          recordsFilter: typeof parsed.recordsFilter === 'string' ? parsed.recordsFilter : 'all',
+          records: Array.isArray(parsed.records) ? parsed.records : [],
+          days: { ...fallback.days, ...(parsed.days || {}) },
+        };
+      } catch (err) {
+        console.error('Error al cargar progreso de localStorage:', err);
+        return fallback;
+      }
+    }
+
+    let state = loadState();
+
+    // Gestión de cronómetros activos en memoria
+    let activeTimerKey = null;
+    let timerIntervalId = null;
+
+    function saveState(showToast = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (showToast) {
+          triggerToast('Guardado');
+        }
+      } catch (err) {
+        console.error('Error al guardar en localStorage:', err);
+      }
+    }
+
+    let toastTimeout = null;
+    function triggerToast(text) {
+      const el = document.getElementById('toast-msg');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 1500);
+    }
+
+    /**
+     * Formatea segundos a MM:SS
+     */
+    function formatTime(totalSec) {
+      const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10);
+    }
+
+    /**
+     * Sincroniza automáticamente una marca de prueba (Día 7, 15, 28) en el historial
+     */
+    function upsertTestRecordForDay(dayNum, maxReps, elapsedSeconds) {
+      const numReps = Number(maxReps);
+      if (!numReps || numReps <= 0) return;
+      const recId = `test-day-${dayNum}`;
+      const existingIdx = state.records.findIndex((r) => r.id === recId);
+      const entry = {
+        id: recId,
+        day: dayNum,
+        date: getTodayISO(),
+        exerciseId: 'flexiones',
+        category: 'prueba',
+        value: `${numReps} flexiones`,
+        numericValue: numReps,
+        timeSec: Number(elapsedSeconds || 0),
+        notes: dayNum === 28 ? 'Prueba final del plan de 28 días' : `Prueba oficial Día ${dayNum}`,
+        autoTest: true,
+      };
+      if (existingIdx >= 0) {
+        state.records[existingIdx] = { ...state.records[existingIdx], ...entry };
+      } else {
+        state.records.unshift(entry);
+      }
+    }
+
+    /**
+     * Determina si un día está completado según su tipo
+     */
+    function isDayCompleted(dayNum) {
+      const dayPlan = PLAN_28_DAYS.find((d) => d.day === dayNum);
+      const dayState = state.days[dayNum];
+      if (!dayPlan || !dayState) return false;
+
+      if (dayPlan.type === 'rest' || dayPlan.type === 'test') {
+        return Boolean(dayState.completed);
+      }
+
+      if (dayPlan.type === 'workout') {
+        return dayPlan.exercises.every((ex, idx) => {
+          const key = `${ex.id}_${idx}`;
+          return Boolean(dayState.exercises?.[key]?.completed);
+        });
+      }
+      return false;
+    }
+
+    /**
+     * Calcula cuántos días están completados
+     */
+    function getCompletedDaysCount() {
+      let count = 0;
+      for (let d = 1; d <= 28; d++) {
+        if (isDayCompleted(d)) count++;
+      }
+      return count;
+    }
+
+    /**
+     * Calcula el progreso en la montaña (0 a 100%) general o para un ejercicio concreto
+     */
+    function getMountainProgress(exerciseId = 'all') {
+      if (exerciseId === 'all') {
+        const doneDays = getCompletedDaysCount();
+        const pct = Math.round((doneDays / 28) * 100);
+        const meters = Math.round((doneDays / 28) * 1400); // 1400m simbólicos de ascenso total
+        return {
+          pct,
+          meters,
+          maxMeters: 1400,
+          summaryText: `${doneDays} de 28 días completados`,
+          detailText: `${pct}% del ascenso · ${meters} m / 1.400 m`,
+        };
+      }
+
+      // Cálculo granular por ejercicio: pondera series completadas y sesiones completadas
+      let totalWeight = 0;
+      let earnedWeight = 0;
+      let sessionsTotal = 0;
+      let sessionsDone = 0;
+
+      for (const d of PLAN_28_DAYS) {
+        if (d.type !== 'workout') continue;
+        const dayState = state.days[d.day];
+        d.exercises.forEach((ex, idx) => {
+          if (ex.id !== exerciseId) return;
+          sessionsTotal += 1;
+          const targetSets = Math.max(1, Number(ex.sets || 1));
+          totalWeight += targetSets;
+
+          const exState = dayState?.exercises?.[`${ex.id}_${idx}`];
+          if (exState?.completed) {
+            sessionsDone += 1;
+            earnedWeight += targetSets;
+          } else {
+            earnedWeight += Math.min(targetSets, Number(exState?.setsDone || 0));
+          }
+        });
+      }
+
+      const pct = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+      const meters = Math.round((pct / 100) * 1400);
+      const cat = EXERCISE_CATALOG.find((c) => c.id === exerciseId);
+
+      return {
+        pct,
+        meters,
+        maxMeters: 1400,
+        summaryText: `${sessionsDone} de ${sessionsTotal} sesiones · ${earnedWeight}/${totalWeight} series`,
+        detailText: `${cat?.name || exerciseId}: ${pct}% · ${meters} m`,
+      };
+    }
+
+    /**
+     * Devuelve la etapa de montaña según el porcentaje
+     */
+    function getMountainStageLabel(pct) {
+      if (pct >= 100) return '¡Cumbre alcanzada!';
+      if (pct >= 75) return 'Tramo final hacia la cumbre';
+      if (pct >= 50) return 'Media montaña consolidada';
+      if (pct >= 25) return 'Subida firme por la ladera';
+      return 'Campo base y primeros pasos';
+    }
+
+    /**
+     * Detiene el cronómetro activo actual si existe
+     */
+    function stopActiveTimer() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+      activeTimerKey = null;
+    }
+
+    /**
+     * Inicia o pausa un cronómetro identificado por timerKey y una función setter de segundos
+     */
+    function toggleTimer(timerKey, getSecFn, setSecFn) {
+      if (activeTimerKey === timerKey) {
+        stopActiveTimer();
+        saveState(true);
+        renderAll();
+        return;
+      }
+
+      stopActiveTimer();
+      activeTimerKey = timerKey;
+      renderAll();
+
+      timerIntervalId = setInterval(() => {
+        const current = getSecFn();
+        setSecFn(current + 1);
+        saveState(false);
+
+        const timeEl = document.querySelector(`[data-timer-display="${timerKey}"]`);
+        if (timeEl) {
+          timeEl.textContent = formatTime(current + 1);
+        }
+      }, 1000);
+    }
+
+    /**
+     * Renderiza la cabecera, progreso global, pestañas y cinta de 28 días
+     */
+    function renderHeader() {
+      const completedCount = getCompletedDaysCount();
+      const pct = Math.round((completedCount / 28) * 100);
+
+      document.getElementById('global-progress-text').textContent = `${completedCount} / 28 días (${pct}%)`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === state.viewMode;
+        btn.className = `tab-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
+          isActive
+            ? 'bg-sport-cyan text-white shadow-xs'
+            : 'text-slate-300 hover:text-white hover:bg-navy-800/70'
+        }`;
+      });
+
+      const strip = document.getElementById('day-strip');
+      strip.innerHTML = '';
+
+      if (state.viewMode !== 'day') {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+
+      for (let d = 1; d <= 28; d++) {
+        const planItem = PLAN_28_DAYS[d - 1];
+        const done = isDayCompleted(d);
+        const selected = state.selectedDay === d;
+
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.setAttribute('role', 'tab');
+        pill.setAttribute('aria-selected', String(selected));
+        pill.dataset.dayPill = d;
+
+        let classes = 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-1 border ';
+        if (selected) {
+          classes += 'bg-sport-cyan text-white border-sport-cyan shadow-sm';
+        } else if (done) {
+          classes += 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900/80';
+        } else if (planItem.type === 'rest') {
+          classes += 'bg-navy-800/70 text-slate-400 border-white/5 hover:bg-navy-800';
+        } else if (planItem.type === 'test') {
+          classes += 'bg-amber-950/60 text-amber-300 border-amber-500/30 hover:bg-amber-900/60';
+        } else {
+          classes += 'bg-navy-800 text-slate-200 border-white/10 hover:bg-navy-700';
+        }
+
+        pill.className = classes;
+        pill.innerHTML = `
+          <span>D${d}</span>
+          ${done ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-sport-mint text-navy-950 text-[9px] font-black">✓</span>` : ''}
+        `;
+
+        pill.addEventListener('click', () => {
+          stopActiveTimer();
+          state.selectedDay = d;
+          state.viewMode = 'day';
+          saveState(false);
+          renderAll();
+          scrollPillIntoView(d);
+        });
+
+        strip.appendChild(pill);
+      }
+    }
+
+    function scrollPillIntoView(dayNum) {
+      const pill = document.querySelector(`[data-day-pill="${dayNum}"]`);
+      if (pill) {
+        pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    /**
+     * Renderiza la tarjeta de frase motivadora al completar el día
+     */
+    function renderDayMotivationCard(dayNum) {
+      const dayState = state.days[dayNum];
+      const done = isDayCompleted(dayNum);
+      const quoteIdx = Number(dayState.quoteIndex ?? ((dayNum - 1) % MOTIVATIONAL_QUOTES.length));
+      const quoteText = MOTIVATIONAL_QUOTES[quoteIdx % MOTIVATIONAL_QUOTES.length];
+      const isSaved = Boolean(dayState.savedQuote);
+
+      if (!done) {
+        return `
+          <div class="bg-slate-100/90 rounded-2xl p-3.5 border border-dashed border-slate-300 text-center">
+            <p class="text-xs font-semibold text-slate-600">
+              Completa todos los objetivos del Día ${dayNum} para desbloquear tu frase de cierre.
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-3xl p-4 shadow-sm border border-white/10 space-y-3 check-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sport-mint">
+              Cierre del Día ${dayNum} · Frase motivadora
+            </span>
+            <span class="text-[11px] font-semibold text-slate-300">
+              ${isSaved ? 'Guardada ✓' : 'Desbloqueada'}
+            </span>
+          </div>
+          <p class="text-sm font-semibold text-slate-100 leading-relaxed">
+            “${quoteText}”
+          </p>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              id="btn-rotate-quote"
+              class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition active:scale-95"
+            >
+              Cambiar frase
+            </button>
+            <button
+              type="button"
+              id="btn-save-quote"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition active:scale-95 ${
+                isSaved
+                  ? 'bg-sport-mint text-navy-950'
+                  : 'bg-sport-cyan hover:bg-sky-400 text-white'
+              }"
+            >
+              ${isSaved ? 'Guardada en el día' : 'Guardar frase'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renderiza la vista de Ascenso a la Montaña (General + filtro por ejercicio)
+     */
+    function renderMountainView(container) {
+      const selectedEx = state.mountainExercise || 'all';
+      const prog = getMountainProgress(selectedEx);
+      const stageLabel = getMountainStageLabel(prog.pct);
+
+      // Posición aproximada del escalador a lo largo de la pendiente de la montaña (de izquierda-abajo a cima arriba-derecha)
+      const t = Math.min(1, Math.max(0, prog.pct / 100));
+      const climberX = 48 + t * 252; // de x=48 a x=300
+      // Altura de la ladera en SVG: base en y=156 (x=48), cima en y=36 (x=300)
+      const climberY = 156 - t * 120;
+
+      html = `
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sport-cyan">Ruta hacia la cima</span>
+              <h2 class="text-lg font-black text-slate-900">Montaña de 28 días</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              ${prog.pct}%
+            </span>
+          </div>
+
+          <!-- Selector de filtro: General o ejercicio específico -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${EXERCISE_CATALOG.map((cat) => {
+              const active = selectedEx === cat.id;
+              return `
+                <button
+                  type="button"
+                  data-mtn-ex="${cat.id}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition border ${
+                    active
+                      ? 'bg-navy-900 text-white border-navy-900'
+                      : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+                  }"
+                >
+                  ${cat.shortName}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Ilustración interactiva de montaña con escalador y sendero -->
+          <div class="bg-gradient-to-b from-sky-50 via-slate-50 to-emerald-50/50 rounded-2xl p-3 border border-slate-200/80">
+            <svg viewBox="0 0 360 185" class="w-full h-44" role="img" aria-label="Progreso de ascenso en la montaña">
+              <!-- Cielo y sol/cima -->
+              <circle cx="306" cy="28" r="10" fill="#FDE68A" />
+              <polygon points="300,36 300,16 322,22 300,28" fill="#0EA5E9" />
+              <line x1="300" y1="16" x2="300" y2="42" stroke="#0B1628" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Montaña secundaria de fondo -->
+              <polygon points="110,165 225,62 340,165" fill="#CBD5E1" opacity="0.55" />
+
+              <!-- Montaña principal hasta la cima -->
+              <polygon points="20,165 300,36 345,165" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round" />
+
+              <!-- Tramo recorrido en la ladera -->
+              <polyline points="48,156 ${climberX},${climberY}" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
+
+              <!-- Sendero restante punteado -->
+              <polyline points="${climberX},${climberY} 300,36" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" />
+
+              <!-- Marcador del escalador -->
+              <circle cx="${climberX}" cy="${climberY}" r="9" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2.5" />
+              <circle cx="${climberX}" cy="${climberY}" r="3.5" fill="#FFFFFF" />
+
+              <!-- Etiquetas base y cima -->
+              <text x="24" y="178" font-size="10" font-weight="700" fill="#475569">Base · D1</text>
+              <text x="275" y="178" font-size="10" font-weight="800" fill="#0B1628">Cima · D28</text>
+            </svg>
+
+            <div class="mt-2 pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-extrabold text-slate-900 block">${stageLabel}</span>
+                <span class="text-slate-600">${prog.summaryText}</span>
+              </div>
+              <span class="font-extrabold text-sport-cyan text-right">${prog.meters} m</span>
+            </div>
+          </div>
+
+          <!-- Etapas de ascenso del plan -->
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            ${[
+              { label: 'Sem 1', target: 25 },
+              { label: 'Sem 2', target: 50 },
+              { label: 'Sem 3', target: 75 },
+              { label: 'Cumbre', target: 100 },
+            ].map((st) => {
+              const reached = prog.pct >= st.target;
+              return `
+                <div class="rounded-2xl p-2 border ${
+                  reached
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-slate-50 border-slate-200/80 text-slate-500'
+                }">
+                  <span class="text-[11px] font-extrabold block">${st.label}</span>
+                  <span class="text-[10px] font-bold">${reached ? '✓ Listo' : `${st.target}%`}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-mtn-ex]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mountainExercise = btn.dataset.mtnEx;
+          saveState(false);
+          renderAll();
+        });
+      });
+    }
+
+    /**
+     * Renderiza la vista de Historial de Marcas (pruebas de flexiones, tiempos y notas personales)
+     */
+    function renderRecordsView(container) {
+      const filter = state.recordsFilter || 'all';
+
+      // Recopila automáticamente las marcas anotadas en los días de prueba (7, 15, 28) si aún no están
+      [7, 15, 28].forEach((dNum) => {
+        const dState = state.days[dNum];
+        if (dState && Number(dState.maxReps) > 0) {
+          upsertTestRecordForDay(dNum, dState.maxReps, dState.elapsedSeconds);
+        }
+      });
+
+      const filteredRecords = state.records.filter((rec) => {
+        if (filter === 'all') return true;
+        return rec.exerciseId === filter;
+      });
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80 space-y-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sport-cyan">Registro personal</span>
+            <h2 class="text-lg font-black text-slate-900">Historial de marcas</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Guarda máximas flexiones (Días 7, 15, 28), tiempos de plancha/escaladores o sensaciones.
+            </p>
+          </div>
+
+          <!-- Formulario rápido para añadir una marca -->
+          <form id="form-add-record" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-800">Nueva marca</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rec-exercise" class="text-[10px] font-bold text-slate-500 block mb-1">Ejercicio</label>
+                <select id="rec-exercise" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800">
+                  ${EXERCISE_CATALOG.filter((c) => c.id !== 'all').map((c) => `<option value="${c.id}">${c.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="rec-day" class="text-[10px] font-bold text-slate-500 block mb-1">Día del plan (1–28)</label>
+                <input id="rec-day" type="number" min="1" max="28" value="${state.selectedDay}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rec-value" class="text-[10px] font-bold text-slate-500 block mb-1">Marca (reps o tiempo)</label>
+                <input id="rec-value" type="text" required placeholder="Ej. 22 flexiones o 45 seg" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900" />
+              </div>
+              <div>
+                <label for="rec-notes" class="text-[10px] font-bold text-slate-500 block mb-1">Nota / sensación</label>
+                <input id="rec-notes" type="text" placeholder="Ej. Buena técnica, sin parar" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-xs font-extrabold text-white transition">
+              Guardar marca en historial
+            </button>
+          </form>
+
+          <!-- Filtro por ejercicio -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${EXERCISE_CATALOG.map((cat) => {
+              const active = filter === cat.id;
+              return `
+                <button
+                  type="button"
+                  data-rec-filter="${cat.id}"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 border transition ${
+                    active
+                      ? 'bg-sport-cyan text-white border-sport-cyan'
+                      : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                  }"
+                >
+                  ${cat.shortName}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Listado de marcas -->
+          <div id="records-list" class="space-y-2">
+            ${
+              filteredRecords.length === 0
+                ? `<div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
+                     Aún no hay marcas registradas en este filtro. Añade una arriba o completa los Días 7, 15 y 28.
+                   </div>`
+                : filteredRecords.map((rec) => {
+                    const exInfo = EXERCISE_CATALOG.find((c) => c.id === rec.exerciseId);
+                    return `
+                      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-extrabold text-slate-900">${exInfo?.name || rec.exerciseId}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">Día ${rec.day}</span>
+                            <span class="text-[10px] font-medium text-slate-400">${rec.date || ''}</span>
+                          </div>
+                          <div class="text-sm font-black text-sport-cyan mt-0.5">${rec.value}</div>
+                          ${rec.notes ? `<p class="text-[11px] text-slate-600 mt-0.5">${rec.notes}</p>` : ''}
+                        </div>
+                        <button
+                          type="button"
+                          data-delete-rec="${rec.id}"
+                          class="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition shrink-0"
+                          title="Eliminar marca"
+                        >
+                          Borrar
+                        </button>
+                      </div>
+                    `;
+                  }).join('')
+            }
+          </div>
+        </div>
+      `;
+
+      document.getElementById('form-add-record')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const exId = document.getElementById('rec-exercise').value;
+        const dayVal = Math.min(28, Math.max(1, Number(document.getElementById('rec-day').value) || state.selectedDay));
+        const valText = document.getElementById('rec-value').value.trim();
+        const notesText = document.getElementById('rec-notes').value.trim();
+        if (!valText) return;
+
+        state.records.unshift({
+          id: `rec-${Date.now()}`,
+          day: dayVal,
+          date: getTodayISO(),
+          exerciseId: exId,
+          value: valText,
+          notes: notesText,
+        });
+        saveState(true);
+        renderAll();
+      });
+
+      container.querySelectorAll('[data-rec-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.recordsFilter = btn.dataset.recFilter;
+          saveState(false);
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-delete-rec]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idToDel = btn.dataset.deleteRec;
+          state.records = state.records.filter((r) => r.id !== idToDel);
+          saveState(true);
+          renderAll();
+        });
+      });
+    }
+
+    /**
+     * Renderiza la vista de mapa/cuadrícula de 28 días (4 semanas x 7 días)
+     */
+    function renderCalendarView(container) {
+      const weeks = [1, 2, 3, 4];
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Mapa de 28 días</h2>
+              <p class="text-xs text-slate-500">Toca cualquier día para abrir o registrar tu sesión</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-navy-900 text-white">4 semanas</span>
+          </div>
+
+          <div class="space-y-4">
+            ${weeks.map((weekNum) => {
+              const startDay = (weekNum - 1) * 7 + 1;
+              const daysSlice = PLAN_28_DAYS.slice(startDay - 1, startDay + 6);
+              return `
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                    Semana ${weekNum} (Días ${startDay}–${startDay + 6})
+                  </div>
+                  <div class="grid grid-cols-7 gap-1.5">
+                    ${daysSlice.map((item) => {
+                      const done = isDayCompleted(item.day);
+                      const isCurrent = state.selectedDay === item.day;
+                      let boxClass = 'aspect-square rounded-2xl p-1 flex flex-col items-center justify-center text-center transition border active:scale-95 ';
+
+                      if (done) {
+                        boxClass += 'bg-emerald-50 border-emerald-400 text-emerald-900';
+                      } else if (isCurrent) {
+                        boxClass += 'bg-sky-50 border-sport-cyan text-navy-900 ring-2 ring-sport-cyan/30';
+                      } else if (item.type === 'rest') {
+                        boxClass += 'bg-slate-100 border-slate-200 text-slate-500';
+                      } else if (item.type === 'test') {
+                        boxClass += 'bg-amber-50 border-amber-300 text-amber-900';
+                      } else {
+                        boxClass += 'bg-white border-slate-200 text-slate-800 hover:border-slate-300';
+                      }
+
+                      let tag = 'ENT';
+                      if (item.type === 'rest') tag = 'DESC';
+                      if (item.type === 'test') tag = 'TEST';
+
+                      return `
+                        <button type="button" data-cal-day="${item.day}" class="${boxClass}">
+                          <span class="text-xs font-extrabold leading-none">${item.day}</span>
+                          <span class="text-[9px] font-bold mt-1 opacity-80">${done ? '✓ HECHO' : tag}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-cal-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.calDay);
+          stopActiveTimer();
+          state.selectedDay = d;
+          state.viewMode = 'day';
+          saveState(false);
+          renderAll();
+          scrollPillIntoView(d);
+        });
+      });
+    }
+
+    /**
+     * Vincula los eventos de frase motivadora al completar el día
+     */
+    function bindMotivationEvents(dayNum) {
+      document.getElementById('btn-rotate-quote')?.addEventListener('click', () => {
+        const currentIdx = Number(state.days[dayNum].quoteIndex || 0);
+        state.days[dayNum].quoteIndex = (currentIdx + 1) % MOTIVATIONAL_QUOTES.length;
+        if (state.days[dayNum].savedQuote) {
+          state.days[dayNum].savedQuote = MOTIVATIONAL_QUOTES[state.days[dayNum].quoteIndex];
+        }
+        saveState(false);
+        renderAll();
+      });
+
+      document.getElementById('btn-save-quote')?.addEventListener('click', () => {
+        const idx = Number(state.days[dayNum].quoteIndex || 0);
+        const quote = MOTIVATIONAL_QUOTES[idx % MOTIVATIONAL_QUOTES.length];
+        state.days[dayNum].savedQuote = state.days[dayNum].savedQuote ? '' : quote;
+        saveState(true);
+        renderAll();
+      });
+    }
+
+    /**
+     * Renderiza el detalle de un día específico (Entreno, Descanso o Prueba Máx. Flexiones)
+     */
+    function renderDayDetail(container) {
+      const dayNum = state.selectedDay;
+      const plan = PLAN_28_DAYS[dayNum - 1];
+      const dayState = state.days[dayNum];
+      const dayDone = isDayCompleted(dayNum);
+
+      let badgeHtml = '';
+      if (dayDone) {
+        badgeHtml = `
+          <span class="check-pop inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-300">
+            <span>✓</span> DÍA COMPLETADO
+          </span>`;
+      } else if (plan.type === 'rest') {
+        badgeHtml = `
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+            DESCANSO
+          </span>`;
+      } else if (plan.type === 'test') {
+        badgeHtml = `
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300">
+            PRUEBA
+          </span>`;
+      } else {
+        const totalEx = plan.exercises.length;
+        const doneEx = plan.exercises.filter((ex, idx) => dayState.exercises?.[`${ex.id}_${idx}`]?.completed).length;
+        badgeHtml = `
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold border border-sky-200">
+            ${doneEx} / ${totalEx} ejercicios
+          </span>`;
+      }
+
+      let html = `
+        <div class="bg-white rounded-3xl p-4 shadow-xs border ${dayDone ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200/80'}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sport-cyan">Día ${dayNum} de 28</span>
+              <h2 class="text-xl font-black text-slate-900 mt-0.5">
+                ${plan.type === 'workout' ? `Rutina del Día ${dayNum}` : plan.title}
+              </h2>
+            </div>
+            ${badgeHtml}
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">
+            ${plan.type === 'workout'
+              ? 'Descansa entre 45 y 60 seg. entre series. Completa cada ejercicio con el cronómetro o marcando su check.'
+              : `${plan.subtitle} — ${plan.tip}`}
+          </p>
+        </div>
+      `;
+
+      // Caso 1: Día de descanso
+      if (plan.type === 'rest') {
+        const restTimerKey = `day-${dayNum}-rest`;
+        const isRunning = activeTimerKey === restTimerKey;
+        const elapsed = Number(dayState.elapsedSeconds || 0);
+
+        html += `
+          <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-50 text-sport-cyan flex items-center justify-center border border-sky-100">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Día de recuperación</h3>
+              <p class="text-xs text-slate-600 mt-1 max-w-xs mx-auto">
+                Si haces movilidad o estiramientos, puedes usar el cronómetro opcional y luego marcar tu descanso como completado.
+              </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 flex items-center justify-between">
+              <div class="text-left">
+                <span class="text-[11px] font-semibold text-slate-500 block">Tiempo de movilidad</span>
+                <span data-timer-display="${restTimerKey}" class="text-lg font-black font-mono text-navy-900">${formatTime(elapsed)}</span>
+              </div>
+              <button
+                type="button"
+                id="btn-rest-timer"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${
+                  isRunning
+                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                    : 'bg-navy-900 hover:bg-navy-800 text-white'
+                }"
+              >
+                ${isRunning ? 'Pausar' : elapsed > 0 ? 'Reanudar' : 'Iniciar crono'}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="btn-rest-complete"
+              class="w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition active:scale-[0.99] flex items-center justify-center gap-2 ${
+                dayState.completed
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                  : 'bg-navy-900 hover:bg-navy-800 text-white'
+              }"
+            >
+              <span>${dayState.completed ? '✓ Descanso completado (desmarcar)' : 'Marcar día de descanso como completado'}</span>
+            </button>
+          </div>
+          ${renderDayMotivationCard(dayNum)}
+        `;
+
+        container.innerHTML = html;
+
+        document.getElementById('btn-rest-timer')?.addEventListener('click', () => {
+          toggleTimer(
+            restTimerKey,
+            () => Number(state.days[dayNum].elapsedSeconds || 0),
+            (val) => { state.days[dayNum].elapsedSeconds = val; }
+          );
+        });
+
+        document.getElementById('btn-rest-complete')?.addEventListener('click', () => {
+          if (activeTimerKey === restTimerKey) stopActiveTimer();
+          state.days[dayNum].completed = !state.days[dayNum].completed;
+          saveState(true);
+          renderAll();
+        });
+
+        bindMotivationEvents(dayNum);
+        return;
+      }
+
+      // Caso 2: Día de prueba (MÁX. FLEXIONES / PRUEBA FINAL)
+      if (plan.type === 'test') {
+        const testTimerKey = `day-${dayNum}-test`;
+        const isRunning = activeTimerKey === testTimerKey;
+        const elapsed = Number(dayState.elapsedSeconds || 0);
+        const currentReps = dayState.maxReps ?? '';
+
+        html += `
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80 space-y-4">
+            <div class="flex items-center gap-3.5 bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+              ${getExerciseSVG(plan.exerciseId, 'w-14 h-12')}
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wide text-amber-700">Reto de resistencia</span>
+                <h3 class="text-base font-extrabold text-slate-900">Máximas flexiones seguidas</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Registra cuántas flexiones logras y el tiempo empleado.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+                <label for="input-max-reps" class="text-[11px] font-bold text-slate-500 block mb-1">Máx. flexiones</label>
+                <input
+                  id="input-max-reps"
+                  type="number"
+                  min="0"
+                  max="500"
+                  inputmode="numeric"
+                  placeholder="Ej. 18"
+                  value="${currentReps}"
+                  class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sport-cyan"
+                />
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-slate-500 block">Cronómetro</span>
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <span data-timer-display="${testTimerKey}" class="text-base font-black font-mono text-navy-900">${formatTime(elapsed)}</span>
+                  <button
+                    type="button"
+                    id="btn-test-timer"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 ${
+                      isRunning ? 'bg-amber-500 text-white' : 'bg-navy-900 text-white'
+                    }"
+                  >
+                    ${isRunning ? 'Pausar' : 'Iniciar'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-test-complete"
+              class="w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition active:scale-[0.99] flex items-center justify-center gap-2 ${
+                dayState.completed
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-navy-900 hover:bg-navy-800 text-white'
+              }"
+            >
+              <span>${dayState.completed ? '✓ Prueba registrada (desmarcar)' : 'Completar prueba del día'}</span>
+            </button>
+          </div>
+          ${renderDayMotivationCard(dayNum)}
+        `;
+
+        container.innerHTML = html;
+
+        document.getElementById('input-max-reps')?.addEventListener('input', (e) => {
+          const val = e.target.value;
+          const numVal = val === '' ? '' : Math.max(0, Number(val));
+          state.days[dayNum].maxReps = numVal;
+          if (numVal !== '' && numVal > 0) {
+            upsertTestRecordForDay(dayNum, numVal, state.days[dayNum].elapsedSeconds);
+          }
+          saveState(false);
+        });
+
+        document.getElementById('btn-test-timer')?.addEventListener('click', () => {
+          toggleTimer(
+            testTimerKey,
+            () => Number(state.days[dayNum].elapsedSeconds || 0),
+            (val) => { state.days[dayNum].elapsedSeconds = val; }
+          );
+        });
+
+        document.getElementById('btn-test-complete')?.addEventListener('click', () => {
+          if (activeTimerKey === testTimerKey) stopActiveTimer();
+          state.days[dayNum].completed = !state.days[dayNum].completed;
+          if (state.days[dayNum].completed && Number(state.days[dayNum].maxReps) > 0) {
+            upsertTestRecordForDay(dayNum, state.days[dayNum].maxReps, state.days[dayNum].elapsedSeconds);
+          }
+          saveState(true);
+          renderAll();
+        });
+
+        bindMotivationEvents(dayNum);
+        return;
+      }
+
+      // Caso 3: Día de entrenamiento estándar con tarjetas de ejercicios
+      const cardsContainer = document.createElement('div');
+      cardsContainer.className = 'space-y-3';
+
+      plan.exercises.forEach((ex, idx) => {
+        const key = `${ex.id}_${idx}`;
+        const exState = dayState.exercises[key] || { completed: false, setsDone: 0, elapsedSeconds: 0 };
+        const timerKey = `day-${dayNum}-ex-${key}`;
+        const isRunning = activeTimerKey === timerKey;
+        const isDone = Boolean(exState.completed);
+        const setsDone = Number(exState.setsDone || 0);
+        const targetSets = Number(ex.sets || 1);
+        const elapsed = Number(exState.elapsedSeconds || 0);
+
+        const card = document.createElement('article');
+        card.className = `bg-white rounded-3xl p-4 shadow-xs border transition ${
+          isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200/80'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-12 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0">
+                ${getExerciseSVG(ex.id, 'w-12 h-10')}
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-slate-900 truncate">${ex.name}</h3>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-navy-900 text-white">
+                    ${ex.sets > 1 ? `${ex.sets} × ${ex.repsLabel}` : ex.repsLabel}
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-500">
+                    Series: <strong class="text-slate-800">${setsDone}/${targetSets}</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Check rápido de ejercicio -->
+            <button
+              type="button"
+              data-action="toggle-check"
+              data-ex-key="${key}"
+              class="w-10 h-10 rounded-2xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                isDone
+                  ? 'bg-sport-mint border-sport-mint text-white check-pop'
+                  : 'bg-white border-slate-300 text-transparent hover:border-sport-cyan'
+              }"
+              title="${isDone ? 'Desmarcar ejercicio' : 'Marcar ejercicio como completado'}"
+              aria-label="${isDone ? 'Desmarcar ' + ex.name : 'Marcar ' + ex.name + ' como completado'}"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mt-2.5 leading-relaxed">${ex.tip}</p>
+
+          <!-- Controles interactivos: cronómetro y series -->
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/70">
+              <span class="text-[11px] font-semibold text-slate-500">Tiempo:</span>
+              <span data-timer-display="${timerKey}" class="text-xs font-black font-mono text-navy-900">${formatTime(elapsed)}</span>
+              <button
+                type="button"
+                data-action="toggle-timer"
+                data-ex-key="${key}"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition active:scale-95 ${
+                  isRunning
+                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                    : 'bg-navy-900 hover:bg-navy-800 text-white'
+                }"
+              >
+                ${isRunning ? 'Pausar' : elapsed > 0 ? 'Seguir' : 'Iniciar'}
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${
+                targetSets > 1
+                  ? `
+                    <button
+                      type="button"
+                      data-action="add-set"
+                      data-ex-key="${key}"
+                      class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sport-cyan border border-sky-200 text-xs font-extrabold transition active:scale-95"
+                    >
+                      +1 serie
+                    </button>
+                  `
+                  : `
+                    <button
+                      type="button"
+                      data-action="finish-ex"
+                      data-ex-key="${key}"
+                      class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition active:scale-95"
+                    >
+                      ${isDone ? 'Hecho ✓' : 'Completar'}
+                    </button>
+                  `
+              }
+            </div>
+          </div>
+        `;
+
+        cardsContainer.appendChild(card);
+      });
+
+      container.innerHTML = html;
+      container.appendChild(cardsContainer);
+
+      const motivationWrapper = document.createElement('div');
+      motivationWrapper.innerHTML = renderDayMotivationCard(dayNum);
+      container.appendChild(motivationWrapper);
+
+      // Delegación de eventos en las tarjetas de ejercicio
+      cardsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const exKey = btn.dataset.exKey;
+        const exIndex = plan.exercises.findIndex((ex, idx) => `${ex.id}_${idx}` === exKey);
+        if (exIndex === -1) return;
+
+        const exPlan = plan.exercises[exIndex];
+        const currentExState = state.days[dayNum].exercises[exKey];
+        const timerKey = `day-${dayNum}-ex-${exKey}`;
+
+        if (action === 'toggle-check') {
+          const nextDone = !currentExState.completed;
+          currentExState.completed = nextDone;
+          if (nextDone && Number(currentExState.setsDone || 0) < Number(exPlan.sets || 1)) {
+            currentExState.setsDone = Number(exPlan.sets || 1);
+          }
+          if (nextDone && activeTimerKey === timerKey) {
+            stopActiveTimer();
+          }
+          saveState(true);
+          renderAll();
+        } else if (action === 'toggle-timer') {
+          toggleTimer(
+            timerKey,
+            () => Number(state.days[dayNum].exercises[exKey].elapsedSeconds || 0),
+            (val) => { state.days[dayNum].exercises[exKey].elapsedSeconds = val; }
+          );
+        } else if (action === 'add-set') {
+          const targetSets = Number(exPlan.sets || 1);
+          const nextSets = Math.min(targetSets, Number(currentExState.setsDone || 0) + 1);
+          currentExState.setsDone = nextSets;
+          if (nextSets >= targetSets) {
+            currentExState.completed = true;
+            if (activeTimerKey === timerKey) stopActiveTimer();
+          }
+          saveState(true);
+          renderAll();
+        } else if (action === 'finish-ex') {
+          currentExState.completed = !currentExState.completed;
+          currentExState.setsDone = currentExState.completed ? 1 : 0;
+          if (currentExState.completed && activeTimerKey === timerKey) {
+            stopActiveTimer();
+          }
+          saveState(true);
+          renderAll();
+        }
+      });
+
+      bindMotivationEvents(dayNum);
+    }
+
+    /**
+     * Renderiza el pie de página con navegación anterior/siguiente y estado del día
+     */
+    function renderFooter() {
+      const footerEl = document.getElementById('main-footer');
+      if (state.viewMode !== 'day') {
+        footerEl?.classList.add('hidden');
+        return;
+      }
+      footerEl?.classList.remove('hidden');
+
+      const prevBtn = document.getElementById('btn-prev-day');
+      const nextBtn = document.getElementById('btn-next-day');
+      const statusBadge = document.getElementById('footer-status-badge');
+
+      prevBtn.disabled = state.selectedDay <= 1;
+      nextBtn.disabled = state.selectedDay >= 28;
+
+      if (isDayCompleted(state.selectedDay)) {
+        statusBadge.textContent = `Día ${state.selectedDay} ✓ Completado`;
+        statusBadge.className = 'text-xs font-extrabold text-emerald-600';
+      } else {
+        statusBadge.textContent = `Día ${state.selectedDay} · En progreso`;
+        statusBadge.className = 'text-xs font-extrabold text-navy-900';
+      }
+    }
+
+    /**
+     * Renderiza toda la interfaz según la pestaña activa
+     */
+    function renderAll() {
+      renderHeader();
+      const mainEl = document.getElementById('main-content');
+      if (state.viewMode === 'mountain') {
+        renderMountainView(mainEl);
+      } else if (state.viewMode === 'records') {
+        renderRecordsView(mainEl);
+      } else if (state.viewMode === 'calendar') {
+        renderCalendarView(mainEl);
+      } else {
+        renderDayDetail(mainEl);
+      }
+      renderFooter();
+    }
+
+    /**
+     * Inicialización de controles globales y eventos
+     */
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopActiveTimer();
+          state.viewMode = btn.dataset.tab;
+          saveState(false);
+          renderAll();
+          if (state.viewMode === 'day') {
+            scrollPillIntoView(state.selectedDay);
+          }
+        });
+      });
+
+      document.getElementById('btn-prev-day')?.addEventListener('click', () => {
+        if (state.selectedDay > 1) {
+          stopActiveTimer();
+          state.selectedDay -= 1;
+          state.viewMode = 'day';
+          saveState(false);
+          renderAll();
+          scrollPillIntoView(state.selectedDay);
+        }
+      });
+
+      document.getElementById('btn-next-day')?.addEventListener('click', () => {
+        if (state.selectedDay < 28) {
+          stopActiveTimer();
+          state.selectedDay += 1;
+          state.viewMode = 'day';
+          saveState(false);
+          renderAll();
+          scrollPillIntoView(state.selectedDay);
+        }
+      });
+
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-open-reset')?.addEventListener('click', () => {
+        resetModal?.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-reset')?.addEventListener('click', () => {
+        resetModal?.classList.add('hidden');
+      });
+
+      document.getElementById('btn-confirm-reset')?.addEventListener('click', () => {
+        stopActiveTimer();
+        state = createInitialState();
+        saveState(false);
+        resetModal?.classList.add('hidden');
+        triggerToast('Progreso reiniciado');
+        renderAll();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderAll();
+      if (state.viewMode === 'day') {
+        scrollPillIntoView(state.selectedDay);
+      }
+    });
+  </script>
+</body>
+</html>
